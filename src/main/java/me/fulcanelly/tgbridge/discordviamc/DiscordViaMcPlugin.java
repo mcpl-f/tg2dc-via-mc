@@ -5,9 +5,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 import com.google.common.eventbus.EventBus;
 
 import github.scarsz.discordsrv.DiscordSRV;
+import github.scarsz.discordsrv.dependencies.jda.api.JDA;
 import github.scarsz.discordsrv.dependencies.jda.api.entities.TextChannel;
 import github.scarsz.discordsrv.util.DiscordUtil;
 import me.fulcanelly.tgbridge.Bridge;
+import me.fulcanelly.tgbridge.discordviamc.listeners.DiscordToTelegramListener;
+import me.fulcanelly.tgbridge.discordviamc.listeners.TelegramToDiscordListener;
 import me.fulcanelly.tgbridge.tools.MainConfig;
 import me.fulcanelly.tgbridge.tools.MessageSender;
 
@@ -33,14 +36,20 @@ public final class DiscordViaMcPlugin extends JavaPlugin {
         MainConfig mainConfig = bridge.getInjector().getInstance(MainConfig.class);
         TextChannel discordChannel = resolveDiscordChannel();
 
+        // TODO split into hooks / integrations for tg / ds
         if (isConfigured(mainConfig.getChatId())) {
             discordListener = new DiscordToTelegramListener(sender);
             DiscordSRV.api.subscribe(discordListener);
+
+            DiscordUtil.getJda().removeEventListener(discordListener);
+            DiscordUtil.getJda().addEventListener(discordListener);
         } else {
             getLogger().warning("tg-bridge chat_id is not configured; Discord to Telegram mirror is disabled");
         }
 
         if (discordChannel != null) {
+            discordChannel.getParent();
+
 
             telegramEventBus = bridge.getInjector().getInstance(EventBus.class);
             telegramListener = new TelegramToDiscordListener(discordChannel, mainConfig);

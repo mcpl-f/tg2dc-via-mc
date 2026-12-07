@@ -1,22 +1,19 @@
-package me.fulcanelly.tgbridge.discordviamc;
+package me.fulcanelly.tgbridge.discordviamc.listeners;
 
 import java.util.Objects;
 
 import com.google.common.eventbus.Subscribe;
 
-import github.scarsz.discordsrv.dependencies.jda.api.entities.TextChannel;
+import lombok.AllArgsConstructor;
+import me.fulcanelly.tgbridge.discordviamc.hooks.PlatformSender;
 import me.fulcanelly.tgbridge.tapi.Message;
 import me.fulcanelly.tgbridge.tools.MainConfig;
 
+@AllArgsConstructor
 public final class TelegramToDiscordListener {
 
-    private final TextChannel discordChannel;
+    private final PlatformSender discordChannel;
     private final MainConfig mainConfig;
-
-    public TelegramToDiscordListener(TextChannel discordChannel, MainConfig mainConfig) {
-        this.discordChannel = discordChannel;
-        this.mainConfig = mainConfig;
-    }
 
     @Subscribe
     public void onTelegramMessage(Message event) {
@@ -25,7 +22,7 @@ public final class TelegramToDiscordListener {
             return;
         }
 
-        discordChannel.sendMessage(String.format(" telegram: %s: %s", event.getFrom().getName(), message)).queue();
+        discordChannel.send(event.getFrom().getName(), message);
     }
 
     private boolean isPinnedTelegramChat(Message event) {
